@@ -1,73 +1,157 @@
-<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>YU7 MAX · 星河</title>
+<!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>YU7</title>
 <style>
-html,body{height:100%}body{margin:0;background:radial-gradient(ellipse at 48% 52%,#082443,#020919 53%,#01030b 86%);color:white;font:14px system-ui;overflow:hidden;user-select:none}
+html,body{height:100%}body{margin:0;background:radial-gradient(ellipse at 48% 52%,#142538,#020919 53%,#01030b 86%);color:white;font:14px system-ui;overflow:hidden;user-select:none}
 canvas{position:fixed;width:100%;height:100%;touch-action:none}header,footer{position:fixed;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between;transition:opacity .6s}header{top:6%}footer{bottom:6%}strong{font:italic 800 clamp(23px,4vw,46px) Arial;letter-spacing:-2px}em{font:italic bold .45em Arial;letter-spacing:2px;color:#93ddff}time{font:300 22px system-ui;letter-spacing:3px}button{border:1px solid #9ddaff40;background:#86baff10;color:#cef1ff;border-radius:30px;padding:12px 17px;margin:2px;font:inherit;cursor:pointer}button:hover{background:#1979af66}.off footer{opacity:0;pointer-events:none}.off header{opacity:.5}small{color:#97c9ed;letter-spacing:3px}@media(max-width:700px){small{display:none}footer{justify-content:center}button{padding:11px}}
-</style>
-<canvas></canvas><header><strong>YU7 <em>MAX</em></strong><time></time></header><footer><small>拖动旋转 · 轻触聚散</small><div><button id=spin>暂停旋转</button><button id=burst>散开</button><button id=tint>冰蓝</button><button id=full>全屏</button></div></footer>
+body:before{content:"";position:fixed;inset:0;background:radial-gradient(ellipse 43% 4% at 50% 76%,#528dc72e,transparent),radial-gradient(ellipse 34% 1% at 50% 75%,#77dfff26,transparent)}canvas{background:radial-gradient(1px 1px at 13% 32%,#a7dcff77,transparent) 0 0/163px 127px,radial-gradient(1px 1px at 65% 62%,#defa,transparent) 0 0/233px 191px}strong{letter-spacing:1px}</style>
+<canvas></canvas><header><strong>YU7</strong><time></time></header><footer><small>拖动旋转 · 轻触聚散</small><div><button id=spin>暂停旋转</button><button id=burst>散开</button><button id=tint>星银</button><button id=full>全屏</button></div></footer>
 <script>(function(){
-const c=document.querySelector('canvas'),g=c.getContext('2d'),R=Math.random,{sin,cos,sqrt,abs,min,max,PI}=Math,T=2*PI,P=[],cl=x=>min(1,max(0,x)),smooth=x=>cl(x)**2*(3-2*cl(x)),arc=x=>sqrt(max(0,1-x*x))
-function point(x,y,z,l=1){let a=T*R(),r=1+5*R();P.push([x,y-.81,z,l,r*cos(a),r*sin(a),R()*6-3,R()])}
-const width=x=>.987-.19*(abs(x)/2.5)**6+.026*cos(4*x),belt=x=>1.02+.043*x-.29*cl((-x-1.61)/.9)**2-.09*cl((x-2.15)/.35),roof=x=>belt(x)+(.61-.037*x*x)*smooth((x+1.26)/1.37)*smooth((2.37-x)/1.42),arch=x=>abs(abs(x)-1.5)<.463?.407+.463*arc((abs(x)-1.5)/.463):.19
-function roofPoint(x,u,s,l){let b=belt(x),h=roof(x)-b,v=abs(u),glass=h>.03&&(v>.91||x<-.38||x>1.43)&&v<.98;point(x+.12*cl(-x-1.5)*v*v,b+h*(1-.14*v**4)-.085*v**6,u*(width(x)-.29*h),l??(glass?0:R()<.2?2:1))}
-for(let i=0;i<18000;i++)roofPoint(R()*4.96-2.48,2*R()-1)
+const c=document.querySelector('canvas'),g=c.getContext('webgl',{alpha:true,antialias:false}),{sin,cos,min,max,abs,sqrt,PI,exp}=Math,T=PI*2,cl=x=>max(0,min(1,x)),mix=(x,y,t)=>x+(y-x)*t
+let seed=517,R=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296),points=[]
+function dot(x,y,z,b=1){points.push(754-x,521-y,z,b,R(),R(),R())}
+function line(a,b,v=1,n=Math.ceil(Math.hypot(...a.map((x,i)=>x-b[i]))*1.45)){for(let i=0;i<n;i++)dot(...a.map((x,j)=>mix(x,b[j],i/n)),v)}
+function path(a,v){for(let i=1;i<a.length;i++)line(a[i-1],a[i],v)}
+function curve(rows,x){
+let i=1;while(i<rows.length-1&&rows[i][0]<x)i++
+let a=rows[i-1],b=rows[i],p=rows[max(0,i-2)],q=rows[min(i+1,rows.length-1)],d=b[0]-a[0],t=cl((x-a[0])/d)
+return a.map((v,j)=>mix(v,b[j],t*t*(3-2*t))+d*t*(1-t)*((1-t)*(b[j]-p[j])/(b[0]-p[0])-t*(q[j]-v)/(q[0]-a[0])))
+}
+// Side view stations: longitudinal coordinate, centerline, belt, shoulder half-width
+let body=[[234,449,464,165],[267,446,450,188],[360,409,438,201],[440,381,436,209],[535,366,441,205],[645,356,449,200],[718,356,454,199],[780,366,456,198],[854,398,458,199],[955,459,463,203],[1090,466,477,210],[1160,478,491,206],[1220,498,509,186],[1278,533,538,127]]
+let win=[[404,424,424],[425,410,431],[496,386,438],[592,372,446],[686,367,451],[756,374,454],[825,403,456],[915,458,458]]
+const axle=x=>abs(x-431)<abs(x-1083)?431:1083
 for(let s of [-1,1]){
-for(let i=0;i<8900;i++){
-let x=R()*4.96-2.48,b=belt(x),y=arch(x)+R()*(b-.085-arch(x)),h=roof(x)-b
-point(x,y,s*(width(x)-.042*cos(8*y)-.05*cl((.45-y)*5)),R()<.45?0:1)
-if(i<3100)point(x,b-.085+R()*(h*.86),s*(width(x)-.29*(h*.86)*0.5),0)
+let side=(x,y)=>{let [,h,b,w]=curve(body,x),a=cl((y-b)/45);return s*(w-20*(1-a)**2-12*cl((y-513)/65)+6*cl((y-580)/24)-11*cl((y-602)/30)-6*sin(cl((x-542)/436)*PI)*cl((y-510)/35))}
+for(let i=0;i<48000;i++){
+let x=234+1044*R(),[,h,b,w]=curve(body,x),y=mix(b,630,R()),dx=abs(x-axle(x)),r=Math.hypot(dx,min(0,y-608))
+if(r<104)continue
+let value=.24+.38*exp(-((y-495)**2)/520)+.22*exp(-((y-578)**2)/480)
+if(y>605+12*abs(x-730)/340||r<111)value=.09
+if(x>897&&x<973&&abs(y-508-(x-902)*.1)<6)value=.025
+if(x>1180&&y<549&&y>503+(x-1180)*.25)value=.06
+if(x>1206&&x<1229&&y>560&&y<604&&x>1206+(y-560)*.36)value=.02
+dot(x,y,side(x,y),value*(.45+R()))
 }
-for(let i=0;i<1300;i++){
-let x=i/1300*4.96-2.48,b=belt(x),w=width(x),h=roof(x)-b
-roofPoint(x,s,0,3);point(x,b-.087,s*w,2);point(x,arch(x),s*w,2)
-if(x< -1.1)roofPoint(x,s*(.54-.16*(x+1.1)),0,2)
-if(x>-.39&&x<1.45)roofPoint(x,.87*s,0,2)
-if(i%2===0)point(x,b-.17,s*(w-.02),1)
+for(let i=0;i<58000;i++){
+let x=234+1044*R(),[,h,b,w]=curve(body,x),u=R(),high=b-h>23,f=high?.745:.86
+let y=h+(b-h)*(u<f?.095*(u/f)**3:.095+.905*((u-f)/(1-f))**1.26),z=u*(w-20)
+let [,a,d]=curve(win,x),glass=x>404&&x<915&&y>a&&y<d&&abs(x-678-(y-380)*.29)>7&&abs(x-510+(y-388)*.31)>3
+let windshield=((x>766&&x<947)||(x>284&&x<404))&&u<.79
+let val=glass||windshield?.045:.32+.43*exp(-((u-.75)**2)/.008)
+if(x>961&&abs(u-(.48+.00061*(x-960)))<.014)val=1.25
+dot(x,y,s*z,val*(.5+R()))
 }
-for(let x of [-1.5,1.5]){
-for(let i=0;i<3200;i++){
-let a=T*R(),r=.415*sqrt(R()),z=.988
-if(i<1200){r=[.414,.326,.308,.067][i%4];a=i*.07855}
-else if(r<.31)a=Math.floor(a*10/T)*T/10+r*1.2+(R()>.5?.12:0)+R()*.035
-else z-=R()*.22
-point(x+r*cos(a),.414+r*sin(a),s*z,i<1200?2:r>.31?0:1)
-}}
-for(let i=0;i<3500;i++){
-let u=2*R()-1,x=s*(2.48-.12*u*u),y=.21+R()*(belt(x)-.21-.085*u**6)
-point(x,y,u*width(x),y<.58&&abs(u)<.73?0:1)
+for(let x=235;x<1278;x+=.65){
+let [,h,b,w]=curve(body,x)
+dot(x,h+.095*(b-h),s*(w-20)*.745,.89)
+dot(x,b,s*(w-20),.75)
+if(x>551&&x<968)dot(x,604+abs(740-x)*.068,side(x,604)+s*3,.62)
+if(x>404&&x<915)for(let y of curve(win,x).slice(1))dot(x,y,s*((w-20)*(.745+.255*cl(((y-h)/(b-h)-.095)/.905)**.794)+1),1.1)
 }
-for(let i=0;i<550;i++){
-let a=T*R(),u=.726+.109*cos(a)+.039*sin(a)
-point(-2.4+.127*sin(a)+.044*cos(a),.757+.091*sin(a),s*u,4)
-point(2.495-.135*(i/550)**2,.981+.046*(i/550)**4,s*i/650,5)
-point(-.53+.105*cos(a),1.074+.044*sin(a),s*(1.02+.09*R()),2)
+for(let x of [461,688,932])for(let y=456;y<(x===461?495:617);y++)dot(x+8*sin((y-456)*.016),y,side(x,y)+s*2,.085)
+for(let x of [510,733])for(let a=0;a<T;a+=.03){let y=(x===510?492:500)+4*sin(a);dot(x+17*cos(a),y,side(x,y)+s*2,.92)}
+for(let i=0;i<1200;i++){let a=R()*T,v=R()*2-1;dot(847+29*cos(a)*sqrt(1-v*v),443+13*v,s*(205+23*sin(a)*sqrt(1-v*v)),v<-.65?.93:.13)}
+line([854,454,s*183],[845,449,s*208],.7)
+for(let x of [431,1083]){
+let wheel=(r,a,z=204)=>[x+r*cos(a),609+r*sin(a),s*z]
+for(let i=0;i<9800;i++){
+let a=R()*T,r=77*sqrt(R()),z=r>58?202:197
+if(i<2800){r=77;z=145+R()*56}
+dot(...wheel(r,a,z),r>58?.075+R()*.08:.07)
 }
+for(let r of [10,15,56,58,76,104,110])for(let a=0;a<T;a+=.69/r){
+if(r>80&&sin(a)>.16)continue
+dot(...wheel(r,a,r>80?abs(side(x+r*cos(a),609+r*sin(a)))+2:204),r===104?.96:r===76||r===110?.37:1.24)}
+for(let j=0;j<5;j++)for(let d of [-1,1]){
+let a=j*T/5+.27
+for(let k=-2;k<=2;k++)line(wheel(12,a+.055*k),wheel(56,a+.225*d+.018*k),abs(k)===2?1.22:.42)
 }
-let W,H,K,stars=Array.from({length:850},()=>[R(),R(),R()]),angle=.61,pitch=.17,auto=true,mode=0,amount=1,target=0,last=performance.now(),activity=last,hold=last+650,down,zoom=1
-function size(){let d=min(1.6,devicePixelRatio,2100/innerWidth);W=c.width=innerWidth*d;H=c.height=innerHeight*d;K=min(W/6.5,H/3.55)}
+for(let i=0;i<380;i++)dot(...wheel(31+R()*15,3+R()*.65,200),4)
+}
+// Rounded fascias and lamp signatures
+let nose=(z,y)=>1279-70*(z/201)**4-9*cl((y-544)/38),rear=(z,y)=>233+34*(z/202)**4+6*sin((y-460)/19)
+for(let i=0;i<22500;i++){
+let z=R()*195,y=451+R()*176
+if(y>467||z<169)dot(rear(z,y),y,z*s,y>553&&z<151+(y-553)*.52?.04:.28+R()*.32)
+if(y>532-26*(z/195)**3)dot(nose(z,y),y,z*s,y>570&&z<103+(y-570)*1.05||z>171&&y>554&&y<603?.035:.27+R()*.44)
+}
+for(let z=0;z<167;z+=.65){
+dot(nose(z,544)+1,544,z*s,.97)
+dot(rear(z,493)-3,493,z*s,3)
+dot(rear(z,449)-4,449+4*(z/167)**3,z*s,1)
+if(z<154)dot(nose(z,618)+2,618,z*s,.72)
+}
+for(let i=0;i<900;i++){
+let t=i/900,z=83+94*sin(t*1.78),y=464+23*t*t+6*t
+dot(rear(z,y)-4,y,z*s,3)
+}
+line([rear(175,493)-4,493,s*175],[rear(165,493)-4,493,s*165],3)
+let lamp=[[107,541,1269],[125,530,1256],[154,515,1224],[177,506,1194],[191,505,1183],[194,514,1187],[190,534,1200],[178,545,1216],[150,549,1246],[119,546,1264],[107,541,1269]]
+path(lamp.map(([z,y,x])=>[x,y,z*s]),1.3)
+for(let i=0;i<2200;i++){let u=R(),v=R(),z=108+84*u,y=541-22*u+(v-.5)*u*36,x=1272-86*u**1.4+10*(v-.5)*u
+dot(x,y,z*s,abs(v-.48)<.066?2:.052)}
+for(let j of [130,149,167])for(let i=0;i<100;i++)dot(1276-79*((j-108)/84)**1.4+R()*4,546-(j-108)*.14+R()*3,(j+R()*8)*s,2)
+for(let y of [579,590,601,612])line([1271,y,0],[1270,y,112*s],.26)
+}
+let W,H,K,angle=.54,pitch=.105,auto=true,mode=0,amount=1,target=0,last=performance.now(),activity=last,hold=last+350,down,zoom=1
+let data=new Float32Array(points),count=data.length/7,draw
+points=null
+if(g){
+let prog=g.createProgram()
+function shader(type,source){let h=g.createShader(type);g.shaderSource(h,source);g.compileShader(h);if(!g.getShaderParameter(h,g.COMPILE_STATUS))throw Error(g.getShaderInfoLog(h));g.attachShader(prog,h)}
+shader(g.VERTEX_SHADER,`
+attribute vec4 p;
+attribute vec3 rnd;
+uniform vec4 cam;
+uniform vec4 state;
+uniform mediump float pass;
+varying mediump vec4 rgba;
+void main(){
+float f=smoothstep(0.,1.,state.x*1.42-rnd.x*.42);
+float a=rnd.y*6.283+f*1.35;
+vec3 v=p.xyz+f*vec3(cos(a)*(330.+rnd.z*800.),sin(a)*(230.+rnd.z*450.),(rnd.x-.5)*1050.);
+float z=v.z*cos(cam.x)-v.x*sin(cam.x);
+float d=z*cos(cam.y)+v.y*sin(cam.y);
+vec2 xy=vec2(v.x*cos(cam.x)+v.z*sin(cam.x),v.y*cos(cam.y)-z*sin(cam.y));
+float k=cam.z*3600./(3600.-d);
+gl_Position=vec4(xy*k*vec2(1.,cam.w),-d/1900.,1.);
+float b=p.w;
+vec3 color=state.y<.5?vec3(.65,.84,1.):state.y<1.5?vec3(1.,.65,.25):mix(vec3(.35,.94,1.),vec3(.78,.36,1.),rnd.z);
+float light=.14*exp(-abs(p.x-620.*sin(state.z*.54))*.022);
+color=color*(b*(.81+.19*sin(rnd.x*53.+state.z))+light*min(1.,b*3.));
+if(b>1.8)color=b<2.5?vec3(.76,.96,1.):b<3.5?vec3(1.,.065,.12):vec3(1.,.53,.054);
+rgba=vec4(color,mix(.94,.43,f));
+gl_PointSize=pass<.5?max(3.,state.w*6.)*(1.-f):max(1.,state.w*(.86+rnd.y*.75+step(1.,b)*.55))*(1.-f*.43);
+if(pass<.5)gl_Position.z+=.018;
+}`)
+shader(g.FRAGMENT_SHADER,`precision mediump float;
+varying mediump vec4 rgba;
+uniform mediump float pass;
+void main(){float d=length(gl_PointCoord-.5);if(d>.5)discard;
+gl_FragColor=pass<.5?vec4(.008,.018,.039,1.):vec4(rgba.rgb,rgba.a*(1.-smoothstep(.27,.5,d)));}`)
+g.linkProgram(prog);if(!g.getProgramParameter(prog,g.LINK_STATUS))throw Error(g.getProgramInfoLog(prog))
+g.useProgram(prog);g.bindBuffer(g.ARRAY_BUFFER,g.createBuffer());g.bufferData(g.ARRAY_BUFFER,data,g.STATIC_DRAW)
+for(let [name,n,off] of [['p',4,0],['rnd',3,16]]){let i=g.getAttribLocation(prog,name);g.enableVertexAttribArray(i);g.vertexAttribPointer(i,n,g.FLOAT,false,28,off)}
+let U=n=>g.getUniformLocation(prog,n),cam=U('cam'),state=U('state'),pass=U('pass')
+g.enable(g.DEPTH_TEST);g.blendFunc(g.SRC_ALPHA,g.ONE)
+draw=t=>{
+g.viewport(0,0,W,H);g.depthMask(true);g.clear(g.COLOR_BUFFER_BIT|g.DEPTH_BUFFER_BIT)
+g.uniform4f(cam,angle,pitch,2*K*zoom/W,W/H);g.uniform4f(state,amount,mode,t*.001,max(1,K*zoom*1.5))
+if(amount<.62){g.disable(g.BLEND);g.uniform1f(pass,0);g.drawArrays(g.POINTS,0,count)}
+g.depthMask(false);g.enable(g.BLEND);g.uniform1f(pass,1);g.drawArrays(g.POINTS,0,count)
+}
+}else{
+let ctx=c.getContext('2d')
+draw=()=>{ctx.clearRect(0,0,W,H);let A=cos(angle),B=sin(angle),C=cos(pitch),D=sin(pitch)
+for(let i=0;i<data.length;i+=21){let x=data[i]+amount*(data[i+4]-.5)*1800,y=data[i+1]+amount*(data[i+5]-.5)*1050,z=data[i+2],b=data[i+3],d=z*A-x*B,m=K*zoom*3600/(3600-d)
+ctx.fillStyle=b===3?'#ff3644':['#b6e2ff','#ffc066','#bf94ff'][mode];ctx.globalAlpha=min(1,b)*(d<0?.16:.89);ctx.fillRect(W/2+(x*A+z*B)*m,H/2-(y*C-d*D)*m,1.6,1.6)}}
+}
+function size(){let d=min(2,devicePixelRatio,2400/innerWidth);W=c.width=innerWidth*d;H=c.height=innerHeight*d;K=min(W/1340,H/712)}
 onresize=size;size()
-let palettes=[['#357fc546','#54bbff8a','#81e4ffce','#d5faff'],['#be731a55','#ffb34999','#ffdb94dc','#fff3db'],['#7857ef55','#977dff99','#d497ffda','#f2e5ff']]
 function frame(t){
-requestAnimationFrame(frame);let dt=min(.08,(t-last)/1000);last=t
+let dt=min(.08,(t-last)/1000);last=t
 document.body.classList.toggle('off',t-activity>5200&&!down)
-if(t>hold){amount=cl(amount+(target?1:-1)*dt/(target?1.8:3.2));if(auto&&!down)angle+=dt*.107}
-let A=cos(angle),B=sin(angle),C=cos(pitch),D=sin(pitch),k=K*zoom
-g.clearRect(0,0,W,H);g.fillStyle='#bde4ff'
-for(let [x,y,r] of stars){g.globalAlpha=r*(.54+.33*sin(t*.001+x*45));g.fillRect(x*W,y*H,r*2,r*2)}
-g.globalAlpha=1-amount;g.save();g.translate(W/2,H*.51+k*.84);g.scale(k*2.7,k*.29);let grad=g.createRadialGradient(0,0,0,0,0,1);grad.addColorStop(0,palettes[mode][0]);grad.addColorStop(1,'transparent');g.fillStyle=grad;g.fillRect(-1,-1,2,2);g.restore();g.globalAlpha=1
-let colors=[...palettes[mode],'#f4ffff','#ff2e52'];g.globalCompositeOperation='lighter'
-for(let j=0;j<6;j++){
-g.fillStyle=colors[j]
-for(let i=0;i<P.length;i++){
-let p=P[i];if(p[3]!=j)continue
-let f=smooth(amount*1.52-p[7]*.52),x=p[0]+p[4]*f,y=p[1]+p[5]*f,z=p[2]+p[6]*f,q=x*A+z*B,r=z*A-x*B,depth=r*C+y*D,m=k*10/(10-depth),u=W*.5+q*m,v=H*.51+(r*D-y*C)*m
-let a=max(.65,m*.006)*(j===0?.72:1)*(1-.5*f)
-if(j<3&&depth<-.2)a*=.57
-if(j<4&&abs(x-2.8*sin(t*.00065))<.045)a*=1.6
-g.fillRect(u,v,a,a)
-if(j>=4&&i%5==0){g.globalAlpha=.038;g.fillRect(u-a*5,v-a*5,a*11,a*11);g.globalAlpha=1}
-}}
-g.globalCompositeOperation='source-over'
-}
+if(t>hold){amount=cl(amount+(target?1:-1)*dt/(target?1.8:3.2));if(auto&&!down&&amount===0)angle+=dt*.085}
+draw(t);requestAnimationFrame(frame)}
 function wake(){activity=performance.now()}
 function explode(){hold=0;target=1-target;burst.textContent=target?'汇聚':'散开'}
 onpointermove=wake;onpointerdown=wake
@@ -76,7 +160,7 @@ c.onpointermove=e=>{if(down){angle=down[2]+(e.clientX-down[0])*.009;pitch=max(-.
 c.onpointerup=e=>{if(down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<6)explode();down=null};c.onpointercancel=()=>down=null
 c.onwheel=e=>zoom=max(.6,min(2,zoom-e.deltaY*.001))
 spin.onclick=()=>spin.textContent=(auto=!auto)?'暂停旋转':'继续旋转';burst.onclick=explode
-tint.onclick=()=>tint.textContent=['冰蓝','鎏金','极光'][mode=(mode+1)%3]
+tint.onclick=()=>tint.textContent=['星银','鎏金','极光'][mode=(mode+1)%3]
 full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{full.textContent='浏览器不支持全屏'}}
 onfullscreenchange=()=>full.textContent=document.fullscreenElement?'退出全屏':'全屏'
 function clock(){document.querySelector('time').textContent=new Date().toTimeString().slice(0,5)}clock();setInterval(clock,1000);requestAnimationFrame(frame)
