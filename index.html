@@ -4,12 +4,12 @@ body{margin:0;background:radial-gradient(ellipse at 48% 52%,#082443,#020919 53%,
 canvas{position:fixed;width:100%;height:100%;touch-action:none}header,footer{position:fixed;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between;transition:opacity .6s}header{top:6%}footer{bottom:6%}strong{font:italic 800 clamp(23px,4vw,46px) Arial;letter-spacing:-2px}em{font:italic bold .45em Arial;letter-spacing:2px;color:#93ddff}time{font:300 22px system-ui;letter-spacing:3px}button{border:1px solid #9ddaff40;background:#86baff10;color:#cef1ff;border-radius:30px;padding:12px 17px;margin:2px;font:inherit;cursor:pointer}button:hover{background:#1979af66}.off footer{opacity:0;pointer-events:none}.off header{opacity:.5}small{color:#97c9ed;letter-spacing:3px}@media(max-width:700px){small{display:none}footer{justify-content:center}button{padding:11px}}
 </style>
 <canvas></canvas><header><strong>YU7 <em>MAX</em></strong><time></time></header><footer><small>拖动旋转 · 轻触聚散</small><div><button id=spin>暂停旋转</button><button id=burst>散开</button><button id=tint>冰蓝</button><button id=full>全屏</button></div></footer>
-<script>
+<script>(function(){
 const c=document.querySelector('canvas'),g=c.getContext('2d'),R=Math.random,{sin,cos,sqrt,abs,min,max,PI}=Math,T=2*PI,P=[],cl=x=>min(1,max(0,x)),smooth=x=>cl(x)**2*(3-2*cl(x)),arc=x=>sqrt(max(0,1-x*x))
 function point(x,y,z,l=1){let a=T*R(),r=1+5*R();P.push([x,y-.81,z,l,r*cos(a),r*sin(a),R()*6-3,R()])}
 const width=x=>.987-.19*(abs(x)/2.5)**6+.026*cos(4*x),belt=x=>1.02+.043*x-.29*cl((-x-1.61)/.9)**2-.09*cl((x-2.15)/.35),roof=x=>belt(x)+(.61-.037*x*x)*smooth((x+1.26)/1.37)*smooth((2.37-x)/1.42),arch=x=>abs(abs(x)-1.5)<.463?.407+.463*arc((abs(x)-1.5)/.463):.19
-function top(x,u,s,l){let b=belt(x),h=roof(x)-b,v=abs(u),glass=h>.03&&(v>.91||x<-.38||x>1.43)&&v<.98;point(x+.12*cl(-x-1.5)*v*v,b+h*(1-.14*v**4)-.085*v**6,u*(width(x)-.29*h),l??(glass?0:R()<.2?2:1))}
-for(let i=0;i<18000;i++)top(R()*4.96-2.48,2*R()-1)
+function roofPoint(x,u,s,l){let b=belt(x),h=roof(x)-b,v=abs(u),glass=h>.03&&(v>.91||x<-.38||x>1.43)&&v<.98;point(x+.12*cl(-x-1.5)*v*v,b+h*(1-.14*v**4)-.085*v**6,u*(width(x)-.29*h),l??(glass?0:R()<.2?2:1))}
+for(let i=0;i<18000;i++)roofPoint(R()*4.96-2.48,2*R()-1)
 for(let s of [-1,1]){
 for(let i=0;i<8900;i++){
 let x=R()*4.96-2.48,b=belt(x),y=arch(x)+R()*(b-.085-arch(x)),h=roof(x)-b
@@ -18,9 +18,9 @@ if(i<3100)point(x,b-.085+R()*(h*.86),s*(width(x)-.29*(h*.86)*0.5),0)
 }
 for(let i=0;i<1300;i++){
 let x=i/1300*4.96-2.48,b=belt(x),w=width(x),h=roof(x)-b
-top(x,s,0,3);point(x,b-.087,s*w,2);point(x,arch(x),s*w,2)
-if(x< -1.1)top(x,s*(.54-.16*(x+1.1)),0,2)
-if(x>-.39&&x<1.45)top(x,.87*s,0,2)
+roofPoint(x,s,0,3);point(x,b-.087,s*w,2);point(x,arch(x),s*w,2)
+if(x< -1.1)roofPoint(x,s*(.54-.16*(x+1.1)),0,2)
+if(x>-.39&&x<1.45)roofPoint(x,.87*s,0,2)
 if(i%2===0)point(x,b-.17,s*(w-.02),1)
 }
 for(let x of [-1.5,1.5]){
@@ -53,7 +53,7 @@ if(t>hold){amount=cl(amount+(target?1:-1)*dt/(target?1.8:3.2));if(auto&&!down)an
 let A=cos(angle),B=sin(angle),C=cos(pitch),D=sin(pitch),k=K*zoom
 g.clearRect(0,0,W,H);g.fillStyle='#bde4ff'
 for(let [x,y,r] of stars){g.globalAlpha=r*(.54+.33*sin(t*.001+x*45));g.fillRect(x*W,y*H,r*2,r*2)}
-g.globalAlpha=1-amount;g.save();g.translate(W/2,H*.51+k*.84);g.scale(k*2.7,k*.29);let grad=g.createRadialGradient(0,0,0,0,0,1);grad.addColorStop(0,palettes[mode][0]);grad.addColorStop(1,'transparent');g.fillStyle=grad;g.fillRect(-1,-1,2,2);g.restore();g.globalAlpha=1
+g.globalAlpha=1-amount;g.save();g.translate(W/2,H*.51+k*.84);g.scale(k*2.7,k*.29);let grad=g.createRadialGradient(0,0,0,0,0,1);grad.addColorSroofPoint(0,palettes[mode][0]);grad.addColorSroofPoint(1,'transparent');g.fillStyle=grad;g.fillRect(-1,-1,2,2);g.restore();g.globalAlpha=1
 let colors=[...palettes[mode],'#f4ffff','#ff2e52'];g.globalCompositeOperation='lighter'
 for(let j=0;j<6;j++){
 g.fillStyle=colors[j]
@@ -80,4 +80,4 @@ tint.onclick=()=>tint.textContent=['冰蓝','鎏金','极光'][mode=(mode+1)%3]
 full.onclick=async()=>{try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}catch{full.textContent='浏览器不支持全屏'}}
 onfullscreenchange=()=>full.textContent=document.fullscreenElement?'退出全屏':'全屏'
 function clock(){document.querySelector('time').textContent=new Date().toTimeString().slice(0,5)}clock();setInterval(clock,1000);requestAnimationFrame(frame)
-</script></html>
+})();</script></html>
