@@ -63,16 +63,23 @@ if(r>80&&sin(a)>.16)continue
 dot(...wheel(r,a,r>80?abs(side(x+r*cos(a),609+r*sin(a)))+2:204),r===104?.96:r===76||r===110?.37:1.24)}
 for(let j=0;j<5;j++)for(let d of [-1,1]){
 let a=j*T/5+.27
-for(let k=-2;k<=2;k++)line(wheel(12,a+.055*k),wheel(56,a+.225*d+.018*k),abs(k)===2?1.22:.42)
+for(let k=-1;k<=1;k++)line(wheel(12,a+.055*k),wheel(56,a+.225*d+.018*k),abs(k)===1?.76:.21)
 }
 for(let i=0;i<380;i++)dot(...wheel(31+R()*15,3+R()*.65,200),4)
 }
 // Rounded fascias and lamp signatures
-let nose=(z,y)=>1279-70*(z/201)**4-9*cl((y-544)/38),rear=(z,y)=>233+34*(z/202)**4+6*sin((y-460)/19)
+let nose=(z,y)=>1279-57*(z/201)**4-9*cl((y-544)/38),rear=(z,y)=>233+34*(z/202)**4+6*sin((y-460)/19)
 for(let i=0;i<22500;i++){
 let z=R()*195,y=451+R()*176
-if(y>467||z<169)dot(rear(z,y),y,z*s,y>553&&z<151+(y-553)*.52?.04:.28+R()*.32)
-if(y>532-26*(z/195)**3)dot(nose(z,y),y,z*s,y>570&&z<103+(y-570)*1.05||z>171&&y>554&&y<603?.035:.27+R()*.44)
+if(z<181&&(y>467||z<169))dot(rear(z,y),y,z*s,y>553&&z<151+(y-553)*.52?.04:.28+R()*.32)
+if(z<182&&y>533-15*(z/182)**4)dot(nose(z,y),y,z*s,y>570&&z<103+(y-570)*1.05||z>171&&y>554&&y<603?.035:.27+R()*.44)
+}
+for(let i=0;i<4300;i++){
+let z=103+R()*78,y=533-15*(z/182)**4,x=nose(z,y),u=R()
+let [,h,b,w]=curve(body,x)
+dot(x,mix(b,y,u),s*mix(w-20,z,u),.29+R()*.18)
+let yy=534+R()*94,xx=mix(nose(181,yy),1277,u)
+dot(xx,yy,mix(181*s,side(xx,yy),u),.21+R()*.15)
 }
 for(let z=0;z<167;z+=.65){
 dot(nose(z,544)+1,544,z*s,.97)
@@ -80,8 +87,8 @@ dot(rear(z,493)-3,493,z*s,3)
 dot(rear(z,449)-4,449+4*(z/167)**3,z*s,1)
 if(z<154)dot(nose(z,618)+2,618,z*s,.72)
 }
-for(let i=0;i<900;i++){
-let t=i/900,z=83+94*sin(t*1.78),y=464+23*t*t+6*t
+for(let i=0;i<220;i++){
+let t=i/220,z=83+94*sin(t*1.78),y=464+23*t*t+6*t
 dot(rear(z,y)-4,y,z*s,3)
 }
 line([rear(175,493)-4,493,s*175],[rear(165,493)-4,493,s*165],3)
