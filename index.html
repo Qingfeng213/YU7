@@ -1,6 +1,6 @@
 <!doctype html><html lang=zh><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,user-scalable=no"><title>YU7 MAX · 星河</title>
 <style>
-body{margin:0;background:radial-gradient(ellipse at 48% 52%,#082443,#020919 53%,#01030b 86%);color:white;font:14px system-ui;overflow:hidden;user-select:none}
+html,body{height:100%}body{margin:0;background:radial-gradient(ellipse at 48% 52%,#082443,#020919 53%,#01030b 86%);color:white;font:14px system-ui;overflow:hidden;user-select:none}
 canvas{position:fixed;width:100%;height:100%;touch-action:none}header,footer{position:fixed;left:5%;right:5%;display:flex;align-items:center;justify-content:space-between;transition:opacity .6s}header{top:6%}footer{bottom:6%}strong{font:italic 800 clamp(23px,4vw,46px) Arial;letter-spacing:-2px}em{font:italic bold .45em Arial;letter-spacing:2px;color:#93ddff}time{font:300 22px system-ui;letter-spacing:3px}button{border:1px solid #9ddaff40;background:#86baff10;color:#cef1ff;border-radius:30px;padding:12px 17px;margin:2px;font:inherit;cursor:pointer}button:hover{background:#1979af66}.off footer{opacity:0;pointer-events:none}.off header{opacity:.5}small{color:#97c9ed;letter-spacing:3px}@media(max-width:700px){small{display:none}footer{justify-content:center}button{padding:11px}}
 </style>
 <canvas></canvas><header><strong>YU7 <em>MAX</em></strong><time></time></header><footer><small>拖动旋转 · 轻触聚散</small><div><button id=spin>暂停旋转</button><button id=burst>散开</button><button id=tint>冰蓝</button><button id=full>全屏</button></div></footer>
@@ -53,7 +53,7 @@ if(t>hold){amount=cl(amount+(target?1:-1)*dt/(target?1.8:3.2));if(auto&&!down)an
 let A=cos(angle),B=sin(angle),C=cos(pitch),D=sin(pitch),k=K*zoom
 g.clearRect(0,0,W,H);g.fillStyle='#bde4ff'
 for(let [x,y,r] of stars){g.globalAlpha=r*(.54+.33*sin(t*.001+x*45));g.fillRect(x*W,y*H,r*2,r*2)}
-g.globalAlpha=1-amount;g.save();g.translate(W/2,H*.51+k*.84);g.scale(k*2.7,k*.29);let grad=g.createRadialGradient(0,0,0,0,0,1);grad.addColorSroofPoint(0,palettes[mode][0]);grad.addColorSroofPoint(1,'transparent');g.fillStyle=grad;g.fillRect(-1,-1,2,2);g.restore();g.globalAlpha=1
+g.globalAlpha=1-amount;g.save();g.translate(W/2,H*.51+k*.84);g.scale(k*2.7,k*.29);let grad=g.createRadialGradient(0,0,0,0,0,1);grad.addColorStop(0,palettes[mode][0]);grad.addColorStop(1,'transparent');g.fillStyle=grad;g.fillRect(-1,-1,2,2);g.restore();g.globalAlpha=1
 let colors=[...palettes[mode],'#f4ffff','#ff2e52'];g.globalCompositeOperation='lighter'
 for(let j=0;j<6;j++){
 g.fillStyle=colors[j]
